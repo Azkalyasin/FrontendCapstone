@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
+/*
+ * Tata letak mengikuti wireframe kelompok (kartu, tabel, judul condensed). Identitas visual
+ * diambil dari dunia sekolah:
+ *  - biru (logo BW) sebagai warna utama tombol & tautan;
+ *  - kuning stabilo sebagai aksen hangat ("masa depan cerah"), dipakai hemat: sorotan judul,
+ *    stiker, harga, dan ajakan mendaftar;
+ *  - warna seragam sekolah sebagai kode jenjang: SD merah, SMP biru tua, SMA abu-abu.
+ */
 @theme {
-  --color-primary-50: #eff6ff;
-  --color-primary-100: #dbeafe;
-  --color-primary-200: #bfdbfe;
-  --color-primary-300: #93c5fd;
-  --color-primary-400: #60a5fa;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-archivo-narrow), var(--font-geist-sans), sans-serif;
+
+  --color-paper: #f5f8fd;
+  --color-paper-2: #eaf1fb;
+  --color-ink: #0f1b33;
+  --color-ink-2: #334155;
+  --color-muted: #64748b;
+  --color-line: #e3e9f2;
+  --color-line-strong: #cdd7e6;
+  /* Biru utama (tombol, tautan, status aktif) */
+  --color-brand: #2563eb;
+  --color-brand-dark: #1d4ed8;
+  --color-brand-light: #93c5fd;
+  /* Biru muda untuk sorotan, badge ikon, dan latar CTA (teks gelap tetap terbaca) */
+  --color-accent: #d6e4ff;
+  --color-accent-soft: #eef4ff;
+  --color-danger: #dc2626;
+  --color-success: #15803d;
+
+  /* Kuning stabilo (aksen hangat). sun-ink untuk teks di atas latar kuning muda. */
+  --color-sun: #ffd43b;
+  --color-sun-soft: #fff4c2;
+  --color-sun-ink: #6b4e00;
+
+  /* Kode warna jenjang = warna seragam sekolah. */
+  --color-sd: #c62828;
+  --color-sd-soft: #fdecea;
+  --color-smp: #1e3a8a;
+  --color-smp-soft: #e5ebf7;
+  --color-sma: #4b5563;
+  --color-sma-soft: #eceef1;
+
+  /* Palet lama (dipertahankan agar komponen lama yang tersisa tetap tampil). */
+  --color-primary-50: #eef4ff;
+  --color-primary-100: #d6e4ff;
+  --color-primary-200: #bcd3ff;
   --color-primary-500: #3b82f6;
   --color-primary-600: #2563eb;
   --color-primary-700: #1d4ed8;
   --color-primary-800: #1e40af;
-  --color-primary-900: #1e3a8a;
-  --color-secondary-50: #fffbeb;
-  --color-secondary-100: #fef3c7;
-  --color-secondary-200: #fde68a;
-  --color-secondary-300: #fcd34d;
-  --color-secondary-400: #fbbf24;
-  --color-secondary-500: #f59e0b;
-  --color-secondary-600: #d97706;
-  --color-secondary-700: #b45309;
-  --color-secondary-800: #92400e;
-  --color-secondary-900: #78350f;
 }
 
 html {
@@ -35,8 +65,9 @@ body {
 }
 
 body {
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: white;
+  font-family: var(--font-sans);
+  background: var(--color-paper);
+  color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -52,13 +83,62 @@ p {
 }
 
 ::selection {
-  background: var(--color-primary-200);
-  color: var(--color-primary-900);
+  background: var(--color-sun);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary-500);
+  outline: 2px solid var(--color-brand);
   outline-offset: 2px;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* Label kecil (judul kolom, keterangan angka, badge): sans, huruf biasa, mudah dibaca. */
+@utility label-ui {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Bayangan lembut untuk kartu yang ditonjolkan. */
+@utility shadow-print {
+  box-shadow: 0 18px 40px -22px rgb(15 27 51 / 0.35), 0 2px 6px -2px rgb(15 27 51 / 0.08);
+}
+@utility shadow-print-sm {
+  box-shadow: 0 6px 16px -10px rgb(15 27 51 / 0.35);
+}
+
+/* Latar lembut untuk area tanpa gambar (menggantikan pola garis diagonal). */
+@utility bg-soft {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle at 85% 12%, rgb(255 212 59 / 0.22), transparent 42%),
+    radial-gradient(circle at 10% 95%, rgb(37 99 235 / 0.1), transparent 48%);
+}
+
+/* Coretan stabilo kuning di bawah teks, ujungnya miring seperti ditarik tangan. */
+@utility mark-accent {
+  background-image: linear-gradient(100deg, transparent 0.15em, rgb(255 212 59 / 0.95) 0.3em, rgb(255 212 59 / 0.8) 94%, transparent 99%);
+  background-repeat: no-repeat;
+  background-size: 100% 0.42em;
+  background-position: 0 86%;
+  padding: 0 0.1em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 @keyframes fab-in {
@@ -68,7 +148,7 @@ p {
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: none;
   }
 }
 
@@ -84,25 +164,17 @@ p {
   }
 }
 
-button {
-  font-family: inherit;
-}
-
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: var(--color-paper-2);
 }
-
 ::-webkit-scrollbar-thumb {
-  background: #94a3b8;
-  border-radius: 4px;
+  background: #b6c3d8;
+  border-radius: 8px;
 }
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #64748b;
+  background: var(--color-ink-2);
 }

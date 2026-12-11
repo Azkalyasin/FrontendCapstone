@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import { getToken } from '@/lib/api';
 import * as authService from '@/services/authService';
@@ -20,10 +20,13 @@ export const useAuth = ({ required = false } = {}) => {
   const [user, setUser] = useState(null);
   const [checked, setChecked] = useState(false);
 
+  // Saat logout sengaja, jangan arahkan ke /admin/login?next=... (cukup /admin/login).
+  const leaving = useRef(false);
+
   useEffect(() => {
     if (hasToken === null) return undefined;
     if (!hasToken) {
-      if (required) router.replace(`/admin/login?next=${encodeURIComponent(window.location.pathname)}`);
+      if (required && !leaving.current) router.replace(`/admin/login?next=${encodeURIComponent(window.location.pathname)}`);
       return undefined;
     }
     let active = true;
@@ -38,6 +41,7 @@ export const useAuth = ({ required = false } = {}) => {
   }, [hasToken, required, router]);
 
   const logout = useCallback(async () => {
+    leaving.current = true;
     await authService.logout();
     setUser(null);
     router.replace('/admin/login');

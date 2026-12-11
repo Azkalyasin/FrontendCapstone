@@ -1,171 +1,214 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import PublicLayout from '@/components/layout/PublicLayout';
-import { AwardIcon, TeacherIcon, TrendIcon, UsersIcon } from '@/components/ui/Icons';
+import { useState } from 'react';
+import { PublicLayout } from '@/components/layout/PublicLayout';
+import AchievementCard from '@/components/public/AchievementCard';
+import AchievementDetail from '@/components/public/AchievementDetail';
+import ProgramTable from '@/components/public/ProgramTable';
+import { ButtonLink } from '@/components/ui/Button';
+import { ArrowRightIcon, AwardIcon, CalendarIcon, TeacherIcon, UsersIcon, WhatsAppIcon } from '@/components/ui/Icons';
+import { SectionHeading } from '@/components/ui/Misc';
+import { useAchievements, usePrograms } from '@/hooks/usePublicData';
 import { formatRupiah } from '@/lib/format';
-import { getAllPrograms } from '@/services/programService';
+import { warnaJenjang } from '@/lib/jenjang';
+import { FAKTA, SITE, hasWhatsApp, whatsappLink } from '@/lib/site-config';
 
-const highlights = [
-  { value: '95%', label: 'lulus PTN', Icon: TrendIcon, tone: 'bg-blue-500/15 text-blue-300' },
-  { value: '500+', label: 'siswa aktif', Icon: UsersIcon, tone: 'bg-amber-500/15 text-amber-300' },
-  { value: '50+', label: 'tutor ahli', Icon: TeacherIcon, tone: 'bg-emerald-500/15 text-emerald-300' },
-  { value: '10 th', label: 'pengalaman', Icon: AwardIcon, tone: 'bg-violet-500/15 text-violet-300' },
+const JENJANG = [
+  { kode: 'SD', judul: 'Tingkat SD', teks: 'Penguatan dasar membaca, menulis, berhitung, dan pendampingan tugas sekolah dengan suasana belajar yang menyenangkan.' },
+  { kode: 'SMP', judul: 'Tingkat SMP', teks: 'Pemahaman konsep mata pelajaran inti, latihan soal terarah, dan persiapan ulangan maupun ujian sekolah.' },
+  { kode: 'SMA', judul: 'Tingkat SMA', teks: 'Pendalaman materi, latihan soal ujian, dan persiapan menuju perguruan tinggi.' },
 ];
 
 export default function HomePage() {
-  const [programs, setPrograms] = useState([]);
+  const programs = usePrograms();
+  const achievements = useAchievements();
+  const [detail, setDetail] = useState(null);
 
-  useEffect(() => {
-    getAllPrograms()
-      .then(setPrograms)
-      .catch((error) => console.error('Gagal memuat program belajar.', error));
-  }, []);
+  const ringkasJenjang = (kode) => {
+    const list = programs.data.filter((p) => p.jenjang === kode);
+    return { jumlah: list.length, mulai: list.length ? Math.min(...list.map((p) => p.biaya)) : null };
+  };
+
+  const stats = [
+    { Icon: CalendarIcon, angka: FAKTA.tahunBerdiri, label: 'Tahun berdiri' },
+    { Icon: TeacherIcon, angka: FAKTA.jumlahTutor, label: 'Tenaga pengajar' },
+    { Icon: UsersIcon, angka: `${FAKTA.jumlahSiswa}+`, label: 'Siswa dibimbing' },
+    { Icon: AwardIcon, angka: achievements.loading ? '–' : achievements.data.length, label: 'Prestasi tercatat' },
+  ];
 
   return (
     <PublicLayout>
-      <section className="relative isolate overflow-hidden bg-[#f4f8ff]">
-        <div className="absolute -right-28 -top-32 -z-10 h-[460px] w-[460px] rounded-full bg-primary-100/80 blur-3xl" />
-        <div className="absolute -bottom-40 left-1/3 -z-10 h-[360px] w-[360px] rounded-full bg-secondary-100/70 blur-3xl" />
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-8 sm:py-20 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16 lg:py-24">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary-100 bg-white/80 px-3 py-1.5 text-xs font-semibold text-primary-800 shadow-sm">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
-              Teman belajar untuk masa depan cerah
-            </div>
-            <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-[1.1] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.6rem]">
-              Belajar lebih yakin,
-              <span className="mt-1 block bg-gradient-to-r from-primary-700 to-indigo-600 bg-clip-text text-transparent">berprestasi tanpa&nbsp;ragu.</span>
+      {/* ===== HERO ===== */}
+      <section className="border-b border-line">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 py-14 sm:px-8 lg:grid-cols-[1.15fr_1fr] lg:py-20">
+          <div className="flex flex-col justify-center">
+            <p className="inline-flex items-center gap-2.5 self-start rounded-full border border-line-strong bg-white py-1 pl-2 pr-3.5 text-sm font-medium text-ink-2">
+              <span className="flex -space-x-1" aria-hidden="true">
+                <span className="h-3 w-3 rounded-full bg-sd ring-2 ring-white" />
+                <span className="h-3 w-3 rounded-full bg-smp ring-2 ring-white" />
+                <span className="h-3 w-3 rounded-full bg-sma ring-2 ring-white" />
+              </span>
+              SD, SMP, dan SMA sejak {FAKTA.tahunBerdiri}
+            </p>
+            <h1 className="mt-6 font-display text-[2.6rem] font-bold leading-[0.95] tracking-tight sm:text-6xl lg:text-[4.4rem]">
+              Bimbingan belajar berkualitas untuk masa depan <span className="mark-accent">cerah</span>
             </h1>
-            <p className="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Pendampingan belajar yang hangat, tutor yang peduli, dan langkah belajar yang disesuaikan dengan potensi setiap siswa.
+            <p className="mt-6 max-w-xl text-lg leading-8 text-ink-2">
+              {SITE.name} mendampingi siswa SD, SMP, dan SMA belajar lebih terarah, dengan kelas <strong>Private</strong> maupun{' '}
+              <strong>Reguler</strong> sesuai kebutuhan.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/daftar" className="inline-flex items-center gap-2 rounded-full bg-primary-700 px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-primary-700/20 transition-all hover:-translate-y-0.5 hover:bg-primary-800">
-                Mulai konsultasi <span aria-hidden="true">→</span>
-              </Link>
-              <Link href="/program" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-primary-200 hover:text-primary-800">
-                Jelajahi program
-              </Link>
-            </div>
-            <div className="mt-8 flex items-center gap-3 text-sm text-slate-500">
-              <div className="flex -space-x-2" aria-hidden="true">
-                {['bg-primary-200', 'bg-amber-200', 'bg-emerald-200', 'bg-violet-200'].map((tone, index) => (
-                  <span key={index} className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#f4f8ff] ${tone} text-[10px] font-bold text-slate-700`}>{['A', 'N', 'R', 'S'][index]}</span>
-                ))}
-              </div>
-              <span><strong className="text-slate-800">500+</strong> siswa tumbuh bersama kami</span>
+              <ButtonLink href="/daftar" size="lg">
+                Daftar Sekarang <ArrowRightIcon className="h-4 w-4" />
+              </ButtonLink>
+              <ButtonLink href="/program" size="lg" variant="outline">
+                Lihat Program
+              </ButtonLink>
             </div>
           </div>
 
-          <div className="relative mx-auto w-full max-w-xl">
-            <div className="absolute -left-5 top-12 h-24 w-24 rounded-[2rem] bg-secondary-300/70 blur-2xl" />
-            <div className="absolute -right-4 bottom-8 h-32 w-32 rounded-full bg-primary-300/70 blur-2xl" />
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/80 bg-white p-3 shadow-2xl shadow-primary-900/10">
-              <div className="relative flex min-h-[350px] flex-col justify-between overflow-hidden rounded-[1.5rem] bg-gradient-to-br from-primary-700 via-blue-600 to-indigo-800 p-7 text-white sm:min-h-[430px] sm:p-9">
-                <div className="absolute -right-16 -top-16 h-64 w-64 rounded-full border border-white/10" />
-                <div className="absolute -right-4 -top-4 h-40 w-40 rounded-full border border-white/10" />
-                <div className="relative">
-                  <span className="inline-flex rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold text-blue-50">Ruang belajar yang mendukung</span>
-                  <h2 className="mt-6 max-w-sm text-3xl font-bold leading-tight sm:text-4xl">Setiap anak punya cara hebatnya sendiri.</h2>
-                  <p className="mt-4 max-w-sm text-sm leading-6 text-blue-100">Kami hadir untuk membantu mereka menemukan dan mengembangkan potensi itu.</p>
+          {/* Visual hero: kartu bertumpuk bergaya wireframe */}
+          <div className="relative mx-auto w-full max-w-md self-center lg:max-w-none" aria-hidden="true">
+            <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-2xl bg-sun-soft ring-1 ring-sun/60" />
+            <div className="relative overflow-hidden rounded-2xl border border-line-strong bg-white shadow-print">
+              <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
+                <span className="label-ui text-xs">Kartu Belajar</span>
+                <span className="flex gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-line-strong" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-sun" />
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-px bg-line">
+                <div className="bg-paper p-6">
+                  <p className="font-display text-6xl font-bold leading-none">{FAKTA.jumlahSiswa}</p>
+                  <p className="label-ui mt-2 text-xs text-muted">Siswa aktif</p>
                 </div>
-                <div className="relative mt-10 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-white/10 p-4 backdrop-blur">
-                    <p className="text-2xl font-bold">1:8</p>
-                    <p className="mt-1 text-xs text-blue-100">rasio tutor & siswa</p>
+                <div className="bg-paper p-6">
+                  <p className="font-display text-6xl font-bold leading-none">{FAKTA.jumlahTutor}</p>
+                  <p className="label-ui mt-2 text-xs text-muted">Tutor</p>
+                </div>
+                <div className="col-span-2 bg-white p-6">
+                  <p className="label-ui text-xs text-muted">Pilihan kelas</p>
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <div className="rounded-xl border border-line-strong p-3">
+                      <p className="font-display text-xl font-bold">Private</p>
+                      <p className="text-xs text-muted">1 siswa, jadwal fleksibel</p>
+                    </div>
+                    <div className="rounded-xl border border-brand bg-brand p-3 text-white">
+                      <p className="font-display text-xl font-bold">Reguler</p>
+                      <p className="text-xs text-white/70">Belajar berkelompok</p>
+                    </div>
                   </div>
-                  <div className="rounded-2xl bg-white/10 p-4 backdrop-blur">
-                    <p className="text-2xl font-bold">Fleksibel</p>
-                    <p className="mt-1 text-xs text-blue-100">pilihan jadwal belajar</p>
-                  </div>
                 </div>
               </div>
-              <div className="absolute -bottom-3 left-0 right-0 mx-auto flex w-[88%] items-center justify-between rounded-2xl border border-slate-100 bg-white px-4 py-3 shadow-xl sm:-left-9 sm:right-auto sm:w-auto sm:gap-4 sm:px-5">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-lg text-amber-700">✦</span>
-                <div>
-                  <p className="text-xs font-semibold text-slate-800">Belajar dengan tujuan</p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">Progres kecil, dampak besar</p>
+            </div>
+            <div className="absolute -left-3 -top-8 rotate-[-4deg] rounded-full bg-sun px-4 py-1.5 text-sm font-bold text-ink shadow-lg shadow-sun/40">
+              Daftar online!
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pita berjalan */}
+      <div className="overflow-hidden border-b border-line bg-brand py-3 text-white" aria-hidden="true">
+        <p className="whitespace-nowrap text-center text-sm font-medium [&>b]:mx-3 [&>b]:font-normal [&>b]:text-sun">
+          SD <b>✦</b> SMP <b>✦</b> SMA <b>✦</b> Kelas Private <b>✦</b> Kelas Reguler <b>✦</b> Pendaftaran online <b>✦</b> Sejak {FAKTA.tahunBerdiri}
+        </p>
+      </div>
+
+      {/* ===== PROGRAM BELAJAR ===== */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-20">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <SectionHeading title="Program Belajar" description="Pilih jenjang yang sesuai. Setiap jenjang tersedia kelas Private dan Reguler." />
+          <Link href="/program" className="shrink-0 text-sm font-semibold text-brand hover:text-brand-dark">Semua program →</Link>
+        </div>
+        <div className="mt-10 grid gap-6 md:grid-cols-3">
+          {JENJANG.map((j) => {
+            const r = ringkasJenjang(j.kode);
+            const w = warnaJenjang(j.kode);
+            return (
+              <article key={j.kode} className={`group flex flex-col overflow-hidden rounded-xl border border-t-[6px] border-line-strong bg-white transition-[transform,box-shadow] hover:-translate-y-1 hover:shadow-print ${w.atas}`}>
+                <div className={`flex h-36 items-end justify-between border-b border-line p-5 ${w.latar}`}>
+                  <span className={`font-display text-7xl font-bold leading-none ${w.teks}`}>{j.kode}</span>
+                  <span className={`text-sm font-semibold ${w.teks}`}>{w.kelas}</span>
                 </div>
-                <span className="text-lg text-emerald-500" aria-hidden="true">✓</span>
+                <div className="flex flex-1 flex-col p-5">
+                  <h3 className="font-display text-2xl font-bold">{j.judul}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-6 text-ink-2">{j.teks}</p>
+                  <dl className="mt-5 grid grid-cols-2 border-t border-line pt-4 text-sm">
+                    <div>
+                      <dt className="label-ui text-xs text-muted">Program</dt>
+                      <dd className="mt-1 font-semibold">{programs.loading ? '…' : `${r.jumlah} kelas`}</dd>
+                    </div>
+                    <div>
+                      <dt className="label-ui text-xs text-muted">Mulai dari</dt>
+                      <dd className="mt-1 tabular-nums font-semibold">{programs.loading ? '…' : r.mulai !== null ? formatRupiah(r.mulai) : '–'}</dd>
+                    </div>
+                  </dl>
+                  <ButtonLink href={`/program?jenjang=${j.kode}`} variant="outline" className="mt-5 w-full">
+                    Detail Program
+                  </ButtonLink>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ===== JEJAK PRESTASI ===== */}
+      <section className="border-y border-line bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-20">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <SectionHeading title="Jejak Prestasi" description="Perjalanan kami dari les privat ke rumah hingga kelas yang terbuka untuk umum." />
+            <Link href="/achievement" className="shrink-0 text-sm font-semibold text-brand hover:text-brand-dark">Semua achievement →</Link>
+          </div>
+          <div className="mt-10 grid grid-cols-2 rounded-xl border border-line-strong lg:grid-cols-4">
+            {stats.map(({ Icon, angka, label }, i) => (
+              <div key={label} className={`p-6 ${i % 2 === 1 ? 'border-l border-line' : ''} ${i >= 2 ? 'border-t border-line lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}>
+                <Icon className="h-6 w-6 text-brand" />
+                <p className="mt-6 font-display text-5xl font-bold leading-none">{angka}</p>
+                <p className="label-ui mt-2 text-xs text-muted">{label}</p>
               </div>
+            ))}
+          </div>
+          {!achievements.loading && achievements.data.length > 0 && (
+            <div className="mt-10 grid gap-6 md:grid-cols-3">
+              {achievements.data.slice(0, 3).map((a) => (
+                <AchievementCard key={a.id} item={a} onDetail={setDetail} />
+              ))}
             </div>
-          </div>
+          )}
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-5">
+      {/* ===== JADWAL & INVESTASI ===== */}
+      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 lg:py-20">
+        <SectionHeading title="Jadwal & Investasi" description="Jadwal dan biaya per bulan setiap program. Klik Daftar untuk langsung mengisi formulir." />
+        <div className="mt-10">
+          <ProgramTable programs={programs.data} loading={programs.loading} error={programs.error} />
+        </div>
+      </section>
+
+      {/* ===== CTA ===== */}
+      <section className="px-4 pb-20 sm:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 rounded-2xl border border-sun bg-sun-soft p-8 sm:p-10 lg:flex-row lg:items-center">
           <div>
-            <span className="text-xs font-bold tracking-[0.18em] text-primary-700 uppercase">Belajar sesuai kebutuhan</span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Temukan program yang pas</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">Dari fondasi akademik hingga persiapan masuk kampus, mulai dari langkah yang sesuai untukmu.</p>
+            <h2 className="font-display text-3xl font-bold leading-none sm:text-4xl">Siap mulai belajar?</h2>
+            <p className="mt-3 max-w-xl text-ink-2">Isi formulir pendaftaran online. Admin akan menghubungi Anda melalui WhatsApp untuk konfirmasi jadwal.</p>
           </div>
-          <Link href="/program" className="text-sm font-semibold text-primary-700 transition hover:text-primary-900">Lihat semua program <span aria-hidden="true">→</span></Link>
-        </div>
-        <div className="mt-9 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {programs.slice(0, 4).map((program, index) => (
-            <article key={program.id} className="group flex flex-col rounded-3xl border border-slate-200 bg-white p-5 transition-all duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl hover:shadow-primary-900/5">
-              <div className={`flex h-12 w-12 items-center justify-center rounded-2xl text-sm font-bold ${['bg-blue-50 text-primary-700', 'bg-amber-50 text-amber-700', 'bg-violet-50 text-violet-700', 'bg-emerald-50 text-emerald-700'][index % 4]}`}>0{index + 1}</div>
-              <p className="mt-5 text-xs font-semibold text-primary-700">{program.tingkat || program.jenjang}</p>
-              <h3 className="mt-2 text-lg font-bold text-slate-900">{program.nama}</h3>
-              <p className="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-500">{program.deskripsi}</p>
-              <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                <span className="text-sm font-bold text-slate-900">{formatRupiah(program.biaya)}<span className="font-normal text-slate-400">/bln</span></span>
-                <Link href="/program" className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-50 text-slate-600 transition group-hover:bg-primary-700 group-hover:text-white" aria-label={`Lihat ${program.nama}`}>↗</Link>
-              </div>
-            </article>
-          ))}
+          <div className="flex flex-wrap gap-3">
+            <ButtonLink href="/daftar" size="lg">Daftar Sekarang</ButtonLink>
+            {hasWhatsApp && (
+              <a href={whatsappLink(`Halo ${SITE.name}, saya ingin bertanya tentang program belajar.`)} target="_blank" rel="noopener noreferrer" className="inline-flex h-12 items-center gap-2 rounded-lg border border-line-strong bg-white px-5 text-[15px] font-semibold hover:border-brand hover:text-brand">
+                <WhatsAppIcon className="h-4 w-4" /> Tanya via WA
+              </a>
+            )}
+          </div>
         </div>
       </section>
 
-      <section className="bg-slate-950 py-14 text-white sm:py-16">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 sm:px-8 md:grid-cols-4">
-          {highlights.map((item) => (
-            <div key={item.label} className="flex items-center gap-4 border-b border-white/10 pb-5 last:border-0 last:pb-0 md:border-b-0 md:border-r md:pb-0 md:last:border-0">
-              <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ring-1 ring-white/10 ${item.tone}`}><item.Icon className="h-6 w-6" /></span>
-              <div><p className="text-2xl font-bold tracking-tight">{item.value}</p><p className="mt-1 text-xs font-medium text-slate-400 uppercase">{item.label}</p></div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="text-xs font-bold tracking-[0.18em] text-primary-700 uppercase">Jadwal & investasi</span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Waktu belajar yang lebih terencana.</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">Lihat gambaran jadwal dan biaya, lalu pilih kelas yang paling cocok.</p>
-          </div>
-          <Link href="/program" className="text-sm font-semibold text-primary-700 transition hover:text-primary-900">Lihat jadwal lengkap <span aria-hidden="true">→</span></Link>
-        </div>
-        <div className="mt-8 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <div className="hidden grid-cols-[1.2fr_1.5fr_0.8fr_1fr_auto] gap-4 bg-slate-950 px-6 py-4 text-[10px] font-bold tracking-wide text-slate-300 uppercase sm:grid">
-            <span>Program</span><span>Hari / waktu</span><span>Durasi</span><span>Biaya / bulan</span><span>Aksi</span>
-          </div>
-          {programs.map((program, index) => (
-            <div key={program.id} className={`grid gap-3 px-5 py-4 sm:grid-cols-[1.2fr_1.5fr_0.8fr_1fr_auto] sm:items-center sm:gap-4 sm:px-6 ${index ? 'border-t border-slate-100' : ''}`}>
-              <div><p className="text-[10px] font-medium text-slate-400 sm:hidden">Program</p><p className="text-sm font-semibold text-slate-800">{program.nama}</p></div>
-              <div><p className="text-[10px] font-medium text-slate-400 sm:hidden">Hari / waktu</p><p className="text-xs text-slate-600">{program.jadwal}</p></div>
-              <div><p className="text-[10px] font-medium text-slate-400 sm:hidden">Durasi</p><p className="text-xs text-slate-600">{program.durasi || 'Fleksibel'}</p></div>
-              <div><p className="text-[10px] font-medium text-slate-400 sm:hidden">Biaya / bulan</p><p className="text-sm font-bold text-primary-800">{formatRupiah(program.biaya)}</p></div>
-              <Link href="/daftar" className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-50 px-4 py-2 text-xs font-semibold text-primary-800 transition hover:bg-primary-700 hover:text-white">Daftar <span aria-hidden="true">→</span></Link>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 sm:pb-20">
-        <div className="grid items-center gap-10 rounded-[2rem] bg-gradient-to-r from-amber-50 via-orange-50 to-primary-50 p-7 sm:p-10 lg:grid-cols-[1fr_auto] lg:p-12">
-          <div>
-            <span className="text-xs font-bold tracking-[0.18em] text-amber-700 uppercase">Kisah yang menginspirasi</span>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Bangga pada setiap pencapaian.</h2>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">Prestasi bukan hanya tentang menjadi yang terbaik, tetapi juga tentang terus melampaui diri sendiri.</p>
-          </div>
-          <Link href="/achievement" className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-950 px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-primary-800">Cerita para siswa <span aria-hidden="true">→</span></Link>
-        </div>
-      </section>
+      <AchievementDetail item={detail} onClose={() => setDetail(null)} />
     </PublicLayout>
   );
 }

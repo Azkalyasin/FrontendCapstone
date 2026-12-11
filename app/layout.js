@@ -1,27 +1,20 @@
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import { Archivo_Narrow, Geist, Geist_Mono } from 'next/font/google';
+import './globals.css';
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] });
+const geistMono = Geist_Mono({ variable: '--font-geist-mono', subsets: ['latin'] });
+const archivoNarrow = Archivo_Narrow({ variable: '--font-archivo-narrow', subsets: ['latin'], weight: ['500', '600', '700'] });
 
 export const metadata = {
-  title: "Bimbel Wanda - Website Resmi",
-  description: "Website resmi Bimbel Wanda untuk informasi dan pendaftaran online",
+  title: { default: 'Bimbel Wanda — Bimbingan Belajar SD, SMP, SMA', template: '%s · Bimbel Wanda' },
+  description: 'Website resmi Bimbel Wanda: informasi program belajar, jadwal, biaya, prestasi siswa, dan pendaftaran online.',
 };
+
+export const viewport = { width: 'device-width', initialScale: 1 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      </head>
+    <html lang="id" data-scroll-behavior="smooth" className={`${geistSans.variable} ${geistMono.variable} ${archivoNarrow.variable}`}>
       <body>{children}</body>
     </html>
   );
